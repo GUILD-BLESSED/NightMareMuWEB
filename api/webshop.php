@@ -21,6 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (!isPortalModuleEnabled('webshop')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'message' => 'El WebShop está desactivado.']);
+    exit;
+}
+
 $accountId = trim((string)($_SESSION['mu_user'] ?? ''));
 if ($accountId === '') {
     http_response_code(401);

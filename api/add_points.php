@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+if (!isPortalModuleEnabled('repartir_puntos')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'message' => 'El módulo Repartir Puntos está desactivado.']);
+    exit;
+}
+
 $loggedUser = trim((string)($_SESSION['mu_user'] ?? ''));
 if ($loggedUser === '') {
     http_response_code(401);

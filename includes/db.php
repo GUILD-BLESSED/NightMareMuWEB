@@ -136,6 +136,77 @@ function isPortalAdmin(): bool
     return false;
 }
 
+/**
+ * Devuelve los módulos conocidos y su estado persistido en WEB_PORTAL_MODULES.
+ * Si la tabla aún no existe, conserva los módulos activos por compatibilidad y
+ * registra el error para que el administrador pueda completar la migración.
+ */
+function getPortalModules(?PDO $pdo = null): array
+{
+    global $USER_MODULES;
+
+    $modules = [];
+    foreach ($USER_MODULES as $module) {
+        $module['is_active'] = true;
+        $modules[$module['key']] = $module;
+    }
+
+    $pdo ??= Database::getConnection();
+    if (!$pdo) {
+        return array_values($modules);
+    }
+
+    try {
+        $stmt = $pdo->query("SELECT [module_key], [is_active] FROM [dbo].[WEB_PORTAL_MODULES]");
+        foreach ($stmt->fetchAll() as $row) {
+            $key = (string)($row['module_key'] ?? '');
+            if (isset($modules[$key])) {
+                $modules[$key]['is_active'] = (bool)$row['is_active'];
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('No se pudo leer WEB_PORTAL_MODULES: ' . $e->getMessage());
+    }
+
+    return array_values($modules);
+}
+
+function isPortalModuleEnabled(string $moduleKey): bool
+{
+    foreach (getPortalModules() as $module) {
+        if ($module['key'] === $moduleKey) {
+            return (bool)$module['is_active'];
+        }
+    }
+
+    return false;
+}
+
+function savePortalModuleStatus(PDO $pdo, string $moduleKey, bool $isActive): void
+{
+    global $USER_MODULES;
+
+    $knownKeys = array_column($USER_MODULES, 'key');
+    if (!in_array($moduleKey, $knownKeys, true)) {
+        throw new InvalidArgumentException('El módulo seleccionado no está registrado en el portal.');
+    }
+
+    $stmt = $pdo->prepare("
+        MERGE [dbo].[WEB_PORTAL_MODULES] WITH (HOLDLOCK) AS target
+        USING (SELECT :module_key AS [module_key], :is_active AS [is_active]) AS source
+        ON target.[module_key] = source.[module_key]
+        WHEN MATCHED THEN
+            UPDATE SET [is_active] = source.[is_active], [updated_at] = GETDATE()
+        WHEN NOT MATCHED THEN
+            INSERT ([module_key], [is_active], [updated_at])
+            VALUES (source.[module_key], source.[is_active], GETDATE());
+    ");
+    $stmt->execute([
+        ':module_key' => $moduleKey,
+        ':is_active' => $isActive ? 1 : 0,
+    ]);
+}
+
 function getTopCharacters(int $limit = 10): array
 {
     global $DB_TABLES;

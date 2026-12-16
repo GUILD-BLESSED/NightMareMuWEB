@@ -7,9 +7,12 @@ $topChars   = getTopCharacters(10);
 $topGuilds  = getTopGuilds(10);
 $newsList   = getLatestNews(4);
 $loggedUser = $_SESSION['mu_user'] ?? null;
+$portalModules = getPortalModules();
+$moduleStatus = array_column($portalModules, 'is_active', 'key');
+$visibleModules = array_values(array_filter($portalModules, static fn(array $module): bool => $module['is_active']));
 $myChars    = $loggedUser ? getAccountCharacters((string)$loggedUser) : [];
 $walletVip  = $loggedUser ? getAccountCoinsAndVip((string)$loggedUser) : null;
-$shopItemsRes = $loggedUser ? getWebShopItems(true) : ['data' => []];
+$shopItemsRes = $loggedUser && !empty($moduleStatus['webshop']) ? getWebShopItems(true) : ['data' => []];
 $shopItems = $shopItemsRes['data'] ?? [];
 
 // Generar operación matemática simple (suma o resta con resultado >= 0) para verificación en registro
@@ -204,7 +207,7 @@ $captchaExpected = (int)($_SESSION['reg_captcha_answer'] ?? 8);
             <?php endif; ?>
 
             <div class="modules-grid">
-                <?php foreach ($USER_MODULES as $mod): ?>
+                <?php foreach ($visibleModules as $mod): ?>
                     <div class="module-card">
                         <div>
                             <div class="module-tag"><?= htmlspecialchars($mod['tag']) ?></div>
@@ -240,6 +243,7 @@ $captchaExpected = (int)($_SESSION['reg_captcha_answer'] ?? 8);
                 <p id="wsDesc" style="font-size:0.9rem; color:#c9d6f7; margin-bottom:18px;"></p>
 
                 <!-- CONTENIDO MÓDULO: REPARTIR PUNTOS -->
+                <?php if (!empty($moduleStatus['repartir_puntos'])): ?>
                 <div id="modPanel_repartir_puntos" class="module-subpanel" style="display:none;">
                     <?php if (empty($myChars)): ?>
                         <div class="news-box-notice">
@@ -373,8 +377,10 @@ $captchaExpected = (int)($_SESSION['reg_captcha_answer'] ?? 8);
                         </form>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
                 <!-- CONTENIDO MÓDULO: WEBSHOP -->
+                <?php if (!empty($moduleStatus['webshop'])): ?>
                 <div id="modPanel_webshop" class="module-subpanel" style="display:none;">
                     <?php if (empty($myChars)): ?>
                         <div class="news-box-notice">
@@ -543,13 +549,16 @@ $captchaExpected = (int)($_SESSION['reg_captcha_answer'] ?? 8);
                         </div>
                     <?php endif; ?>
                 </div>
+                <?php endif; ?>
 
                 <!-- CONTENIDO GENÉRICO PARA LOS DEMÁS MÓDULOS AÚN POR CONFIGURAR -->
+                <?php if (!empty($moduleStatus['comprar_vip']) || !empty($moduleStatus['comprar_coins'])): ?>
                 <div id="modPanel_placeholder" class="module-subpanel" style="display:none;">
                     <div class="news-box-notice">
                         Este módulo ya está enlazado en tu panel. Cuando me indiques sus reglas o ítems, lo activamos igual que Repartir Puntos.
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <?php if (!empty($myChars)): ?>
                     <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-muted); margin:22px 0 10px;">

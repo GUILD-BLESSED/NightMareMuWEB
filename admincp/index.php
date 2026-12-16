@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'admin
 $isAuthed  = isPortalAdmin();
 $adminUser = (string)($_SESSION['admincp_user'] ?? ($_SESSION['mu_user'] ?? 'GM'));
 $requestedTab = (string)($_GET['tab'] ?? ($_POST['tab'] ?? 'news'));
-$activeTab = in_array($requestedTab, ['news', 'webshop', 'workshop'], true) ? $requestedTab : 'news';
+$activeTab = in_array($requestedTab, ['news', 'webshop', 'workshop', 'modules'], true) ? $requestedTab : 'news';
 $adminCsrfToken = $_SESSION['admincp_csrf_token'] ??= bin2hex(random_bytes(32));
 
 $catalog = getMuItemCatalog();
@@ -549,7 +549,12 @@ $previewImgSrc = ($curEditImg !== '') ? ('../' . ltrim($curEditImg, '/')) : '../
             <div class="section-header-split" style="margin-bottom: 22px;">
                 <div>
                     <div class="eyebrow">PANEL DE ADMINISTRACIÓN</div>
-                    <h1 class="section-title">ADMINCP &bull; <?= htmlspecialchars(strtoupper($activeTab === 'workshop' ? 'TALLER' : ($activeTab === 'webshop' ? 'WEBSHOP' : 'NOTICIAS'))) ?></h1>
+                    <h1 class="section-title">ADMINCP &bull; <?= htmlspecialchars(strtoupper(match ($activeTab) {
+                        'workshop' => 'TALLER',
+                        'webshop' => 'WEBSHOP',
+                        'modules' => 'MÓDULOS',
+                        default => 'NOTICIAS',
+                    })) ?></h1>
                 </div>
                 <div class="news-box-notice" style="padding: 14px 18px;">
                     GM / Admin autenticado: <strong><?= htmlspecialchars($adminUser) ?></strong>
@@ -560,6 +565,7 @@ $previewImgSrc = ($curEditImg !== '') ? ('../' . ltrim($curEditImg, '/')) : '../
                 <a href="index.php?tab=news" class="admin-tab-btn <?= $activeTab === 'news' ? 'active' : '' ?>">Noticias del Portal</a>
                 <a href="index.php?tab=webshop" class="admin-tab-btn <?= $activeTab === 'webshop' ? 'active' : '' ?>">Gestor WebShop (Ítems &amp; Imágenes)</a>
                 <a href="index.php?tab=workshop" class="admin-tab-btn <?= $activeTab === 'workshop' ? 'active' : '' ?>">Precios del Taller</a>
+                <a href="index.php?tab=modules" class="admin-tab-btn <?= $activeTab === 'modules' ? 'active' : '' ?>">Módulos del Portal</a>
             </div>
 
             <?php if ($notice !== ''): ?>
@@ -985,6 +991,8 @@ $previewImgSrc = ($curEditImg !== '') ? ('../' . ltrim($curEditImg, '/')) : '../
                         <?php endif; ?>
                     </div>
                 </div>
+            <?php elseif ($activeTab === 'modules'): ?>
+                <?php include __DIR__ . '/modules_admin_section.php'; ?>
             <?php else: ?>
                 <?php $adminCsrfTokenForWorkshop = $adminCsrfToken; include __DIR__ . '/workshop_admin_section.php'; ?>
             <?php endif; ?>
