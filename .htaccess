@@ -1,0 +1,12 @@
+Options -Indexes
+
+
+# Bloquear acceso directo a archivos de configuración, SQL y scripts internos
+<FilesMatch "^(config\.php|install_rmt\.sql|items_data\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Si usas Apache 2.2 en algún entorno antiguo, usa esto en vez de Require all denied:
+# Order allow,deny
+# Deny from all
+
