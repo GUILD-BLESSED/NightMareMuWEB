@@ -312,7 +312,12 @@ function wsDecodeItemSlot(int $slotIndex, string $slotBytes, array $catalogMap =
     }
 
     $lookupKey = $sec . ':' . $idx;
-    $meta = $catalogMap[$lookupKey] ?? ($catalogMap[(string)$idx] ?? null);
+    $meta = $catalogMap[$lookupKey] ?? null;
+    if ($meta === null && $isSeason6 && $sec >= 16) {
+        $catalogSection = $sec & 0x0F;
+        $meta = $catalogMap[$catalogSection . ':' . $idx] ?? null;
+    }
+    $meta ??= $catalogMap[(string)$idx] ?? null;
 
     $name = is_array($meta) && !empty($meta['name'])
         ? (string)$meta['name']
