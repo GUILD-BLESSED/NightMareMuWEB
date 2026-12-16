@@ -10,6 +10,11 @@ if (file_exists(__DIR__ . '/includes/item_catalog.php')) {
 }
 require_once __DIR__ . '/includes/workshop_helper.php';
 
+if (!isPortalModuleEnabled('forja')) {
+    http_response_code(404);
+    exit('La Forja no está disponible.');
+}
+
 $pdo = Database::getConnection();
 $cfg = $pdo ? wsEnsureConfig($pdo) : wsDefaultConfig();
 

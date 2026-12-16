@@ -12,6 +12,7 @@ PORTAL WEB MUONLINE SEASON 6 EPISODIO 3 (PHP 8.5 + SQL SERVER 2019)
    - api/chat.php               -> Chat global en tiempo real (Plaza de Lorencia).
    - api/news_admin.php         -> Backend AJAX para publicar/editar/borrar noticias.
    - database/portal_tables.sql -> Script SQL para crear WEB_NEWS y WEB_CHAT en MuOnline.
+   - database/portal_modules.sql -> Configuración de módulos del Panel de Jugador.
    - workshop.php                -> Taller de mejoras para inventario Season 6 Ep. 3.
    - database/workshop_tables.sql -> Configuración de costos y límites del Taller.
    - assets/css/style.css       -> Estilos visuales completos.
@@ -31,3 +32,8 @@ PORTAL WEB MUONLINE SEASON 6 EPISODIO 3 (PHP 8.5 + SQL SERVER 2019)
    - La cuenta debe estar desconectada del juego para modificar el inventario.
    - Configura moneda (WCoinC/WCoinP), precios por mejora, límites y estado desde AdminCP > Precios del Taller.
    - El inventario debe usar el formato Season 6 Episodio 3 de 16 bytes por slot; el saldo se toma de `CashShopData`.
+
+4. ADMINISTRAR LOS MÓDULOS DEL PORTAL
+   - Ejecuta `database/portal_modules.sql` en la base de datos MuOnline.
+   - Entra a AdminCP > Módulos del Portal para activar o desactivar WebShop, Forja, Repartir Puntos, Comprar VIP y Comprar Coins.
+   - Al desactivar un módulo, desaparece del Panel de Jugador y sus páginas/API quedan bloqueadas. Al activarlo vuelve a estar disponible.
